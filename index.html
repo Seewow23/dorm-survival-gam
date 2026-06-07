@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#ff6b6b">
+    <title>舍敌你别闹！——宿舍生存大挑战</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; overflow: hidden; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(180deg, #ffecd2 0%, #fcb69f 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+        }
+        .game-container {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            width: 100%;
+            max-width: 520px;
+            max-height: 92vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.25), 0 0 0 4px #333;
+            position: relative;
+        }
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 8px;
+            background: #333;
+            border-radius: 4px;
+        }
+        .screen {
+            display: none;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease, transform 0.4s ease;
+            transform: translateY(20px);
+        }
+        .screen.active {
+            display: block;
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+        .screen-start { text-align: center; }
+        .title {
+            font-size: 32px;
+            color: #333;
+            margin-bottom: 8px;
+            text-shadow: 3px 3px 0 #fcb69f, -1px -1px 0 #333;
+            font-weight: 900;
+            letter-spacing: 2px;
+            animation: titleBounce 2s infinite;
+        }
+        @keyframes titleBounce { 0%,100%{transform: translateY(0) rotate(-1deg);} 50%{transform: translateY(-10px) rotate(1deg);} }
+        .subtitle { font-size: 14px; color: #666; margin-bottom: 20px; font-weight: bold; }
+        .high-score {
+            font-size: 13px;
+            color: #333;
+            margin-bottom: 16px;
+            background: linear-gradient(135deg, #ffe066 0%, #ffc107 100%);
+            padding: 10px 20px;
+            border-radius: 30px;
+            display: inline-block;
+            font-weight: bold;
+            border: 3px solid #333;
+            box-shadow: 4px 4px 0 #333;
+        }
+        .btn {
+            width: 100%;
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+            border: 4px solid #333;
+            padding: 16px 24px;
+            font-size: 18px;
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.15s;
+            box-shadow: 6px 6px 0 #333;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #333; }
+        .btn:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 #333; }
+        .rules {
+            margin-top: 24px;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff59d 0%, #ffe082 100%);
+            border-radius: 16px;
+            text-align: left;
+            border: 4px solid #333;
+            box-shadow: 5px 5px 0 #333;
+        }
+        .rules h3 { 
+            font-size: 16px; 
+            color: #333; 
+            margin-bottom: 12px; 
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+        .rules li { 
+            font-size: 13px; 
+            color: #333; 
+            margin: 8px 0; 
+            font-weight: bold;
+            margin-left: 20px;
+        }
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding: 12px;
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 16px;
+            border: 4px solid #333;
+            box-shadow: 4px 4px 0 #333;
+        }
+        .status-item { text-align: center; flex: 1; }
+        .status-label { font-size: 11px; color: #333; margin-bottom: 4px; font-weight: bold; text-transform: uppercase; }
+        .status-value { 
+            font-size: 24px; 
+            font-weight: 900;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.1);
+        }
+        .status-value.mood { color: #e91e63; }
+        .status-value.energy { color: #4caf50; }
+        .status-value.friendship { color: #2196f3; }
+        .day-counter {
+            text-align: center;
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 16px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #ce93d8 0%, #ab47bc 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            border: 4px solid #333;
+            box-shadow: 4px 4px 0 #333;
+            text-shadow: 2px 2px 0 rgba(0,0,0,0.2);
+        }
+        .scenario {
+            background: linear-gradient(135deg, #fff9c4 0%, #ffe082 100%);
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 16px;
+            border: 4px solid #333;
+            box-shadow: 6px 6px 0 #333;
+            position: relative;
+        }
+        .comic-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 3px solid #333;
+            position: relative;
+            overflow: hidden;
+        }
+        .comic-illustration {
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        .speech-bubble {
+            position: absolute;
+            background: white;
+            border: 3px solid #333;
+            border-radius: 16px;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: bold;
+            max-width: 150px;
+            box-shadow: 3px 3px 0 #333;
+            animation: bubblePop 0.5s ease;
+        }
+        @keyframes bubblePop { 0%{transform: scale(0);} 50%{transform: scale(1.1);} 100%{transform: scale(1);} }
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -12px;
+            left: 20px;
+            width: 0;
+            height: 0;
+            border-left: 12px solid transparent;
+            border-right: 12px solid transparent;
+            border-top: 12px solid #333;
+        }
+        .speech-bubble::before {
+            content: '';
+            position: absolute;
+            bottom: -7px;
+            left: 23px;
+            width: 0;
+            height: 0;
+            border-left: 9px solid transparent;
+            border-right: 9px solid transparent;
+            border-top: 9px solid white;
+            z-index: 1;
+        }
+        .character {
+            font-size: 70px;
+            position: relative;
+            animation: characterIdle 1.5s ease-in-out infinite;
+        }
+        @keyframes characterIdle { 0%,100%{transform: translateY(0);} 50%{transform: translateY(-6px);} }
+        .character-angry { animation: characterAngry 0.3s ease infinite; }
+        @keyframes characterAngry { 0%,100%{transform: rotate(-3deg);} 50%{transform: rotate(3deg);} }
+        .character-shocked { animation: characterShock 0.5s ease; }
+        @keyframes characterShock { 0%{transform: scale(1);} 50%{transform: scale(1.3);} 100%{transform: scale(1);} }
+        .comic-lines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+        .speed-lines {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                transparent,
+                transparent 8px,
+                rgba(255, 107, 107, 0.15) 8px,
+                rgba(255, 107, 107, 0.15) 10px
+            );
+            animation: speedLines 0.3s linear infinite;
+            opacity: 0;
+        }
+        @keyframes speedLines { 0%{transform: translateX(0);} 100%{transform: translateX(-20px);} }
+        .speed-lines.active { opacity: 1; }
+        .impact-elements {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .impact-star {
+            position: absolute;
+            font-size: 40px;
+            animation: impactStar 0.6s ease-out forwards;
+        }
+        @keyframes impactStar { 
+            0%{transform: scale(0) rotate(0deg); opacity: 1;} 
+            50%{transform: scale(1.5) rotate(180deg); opacity: 1;} 
+            100%{transform: scale(0) rotate(360deg); opacity: 0;} 
+        }
+        .scenario-text { 
+            font-size: 15px; 
+            color: #333; 
+            line-height: 1.7;
+            font-weight: bold;
+        }
+        .choices { display: flex; flex-direction: column; gap: 10px; }
+        .choice-btn {
+            background: linear-gradient(135deg, #fff 0%, #f5f5f5 100%);
+            border: 4px solid #333;
+            padding: 14px 18px;
+            font-size: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: left;
+            color: #333;
+            font-weight: 900;
+            box-shadow: 4px 4px 0 #333;
+        }
+        .choice-btn:hover { 
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+            transform: translate(-3px, -3px);
+            box-shadow: 7px 7px 0 #333;
+        }
+        .choice-btn:active { 
+            transform: translate(2px, 2px);
+            box-shadow: 1px 1px 0 #333;
+        }
+        .result-title { 
+            font-size: 30px; 
+            margin-bottom: 16px;
+            font-weight: 900;
+            text-shadow: 3px 3px 0 rgba(0,0,0,0.1);
+        }
+        .result-title.win { 
+            color: #4caf50;
+            text-shadow: 3px 3px 0 #2e7d32;
+        }
+        .result-title.lose { 
+            color: #f44336;
+            text-shadow: 3px 3px 0 #b71c1c;
+        }
+        .result-message { 
+            font-size: 15px; 
+            color: #333; 
+            margin-bottom: 20px; 
+            line-height: 1.7;
+            font-weight: bold;
+        }
+        .result-stats {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            border: 4px solid #333;
+            box-shadow: 4px 4px 0 #333;
+        }
+        .result-stats p { 
+            margin: 8px 0; 
+            color: #333; 
+            font-weight: bold;
+        }
+        .btn-group { display: flex; gap: 10px; }
+        .btn-secondary {
+            background: linear-gradient(135deg, #90caf9 0%, #64b5f6 100%);
+            color: white;
+            box-shadow: 4px 4px 0 #333;
+        }
+        .btn-secondary:hover { 
+            background: linear-gradient(135deg, #64b5f6 0%, #42a5f5 100%);
+        }
+        .toast {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: white;
+            padding: 14px 28px;
+            border-radius: 30px;
+            font-size: 14px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+            font-weight: bold;
+            border: 4px solid #222;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+        .toast.show { opacity: 1; animation: toastBounce 0.4s ease; }
+        @keyframes toastBounce { 0%{transform: translateX(-50%) scale(0.8);} 50%{transform: translateX(-50%) scale(1.05);} 100%{transform: translateX(-50%) scale(1);} }
+        .shake { animation: shake 0.5s ease; }
+        @keyframes shake { 
+            0%,100%{transform: translateX(0) rotate(0deg);} 
+            10%,30%,50%,70%,90%{transform: translateX(-8px) rotate(-1deg);} 
+            20%,40%,60%,80%{transform: translateX(8px) rotate(1deg);} 
+        }
+        .flash { animation: flash 0.6s ease; }
+        @keyframes flash { 0%,100%{opacity: 1;} 50%{opacity: 0.3;} }
+        .result-emoji {
+            font-size: 80px;
+            margin-bottom: 10px;
+            animation: emojiBounce 1s ease infinite;
+        }
+        @keyframes emojiBounce { 0%,100%{transform: translateY(0) scale(1);} 50%{transform: translateY(-15px) scale(1.1);} }
+        @media (max-width: 360px) {
+            .title { font-size: 26px; }
+            .status-value { font-size: 20px; }
+            .scenario-text { font-size: 14px; }
+            .comic-illustration { height: 120px; }
+            .character { font-size: 55px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div id="screen-start" class="screen screen-start active">
+            <div class="comic-panel" style="margin-bottom: 20px;">
+                <div class="comic-illustration">
+                    <div class="character" style="animation-delay: 0s;">🧑‍🎓</div>
+                    <div class="character" style="animation-delay: 0.2s; margin-left: -20px;">👨‍💻</div>
+                    <div class="character" style="animation-delay: 0.4s; margin-left: -20px;">👩‍🎨</div>
+                    <div class="speech-bubble" style="top: 10px; right: 10px;">救命啊！</div>
+                </div>
+            </div>
+            <div class="title">🏠 舍敌你别闹！</div>
+            <div class="subtitle">宿舍生存大挑战 —— 你能活到毕业吗？</div>
+            <div class="high-score" id="highScore">🏆 最高记录：0 天</div>
+            <button class="btn" id="btn-start">🔥 开始挑战</button>
+            <div class="rules">
+                <h3>📋 游戏规则</h3>
+                <ul>
+                    <li>🎯 目标：活满30天顺利毕业</li>
+                    <li>❤️ 心情归零 = 抑郁退学</li>
+                    <li>⚡ 体力归零 = 猝死宿舍</li>
+                    <li>🤝 好感归零 = 被孤立搬走</li>
+                    <li>💡 每个选择都有后果</li>
+                </ul>
+            </div>
+        </div>
+
+        <div id="screen-game" class="screen">
+            <div class="status-bar">
+                <div class="status-item">
+                    <div class="status-label">❤️ 心情</div>
+                    <div class="status-value mood" id="mood">100</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">⚡ 体力</div>
+                    <div class="status-value energy" id="energy">100</div>
+                </div>
+                <div class="status-item">
+                    <div class="status-label">🤝 好感</div>
+                    <div class="status-value friendship" id="friendship">50</div>
+                </div>
+            </div>
+            <div class="day-counter" id="day">第 1 天</div>
+            <div class="scenario" id="scenario">
+                <div class="comic-panel">
+                    <div class="comic-illustration" id="comic-illustration">
+                        <div class="comic-lines">
+                            <div class="speed-lines" id="speed-lines"></div>
+                        </div>
+                        <div class="impact-elements" id="impact-elements"></div>
+                        <div class="character" id="main-character">😐</div>
+                        <div class="character" id="roommate-character" style="margin-left: -10px;">😏</div>
+                        <div class="speech-bubble" id="speech-bubble" style="top: 8px; right: 8px;">嘿嘿嘿...</div>
+                    </div>
+                </div>
+                <div class="scenario-text" id="scenario-text">加载中...</div>
+            </div>
+            <div class="choices" id="choices"></div>
+        </div>
+
+        <div id="screen-result" class="screen screen-start">
+            <div class="result-emoji" id="result-emoji">💀</div>
+            <div class="result-title" id="result-title">游戏结束</div>
+            <div class="result-message" id="result-message"></div>
+            <div class="result-stats" id="result-stats"></div>
+            <div class="btn-group">
+                <button class="btn btn-secondary" id="btn-share">📱 分享</button>
+                <button class="btn" id="btn-restart">🔄 再来一次</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        const STORAGE_KEY = 'dorm_survival_high_score';
+        let gameState = { day: 1, mood: 100, energy: 100, friendship: 50, maxDays: 30 };
+        let usedScenarios = [];
+        let audioContext = null;
+        let soundEnabled = true;
+
+        function initAudio() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            } catch (e) {
+                soundEnabled = false;
+            }
+        }
+
+        function playSound(type) {
+            if (!soundEnabled || !audioContext) return;
+            
+            const ctx = audioContext;
+            const oscillator = ctx.createOscillator();
+            const gainNode = ctx.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(ctx.destination);
+            
+            const sounds = {
+                click: { freq: 800, duration: 0.05, type: 'sine', volume: 0.3 },
+                pop: { freq: 1200, duration: 0.1, type: 'square', volume: 0.2 },
+                success: { freq: 523, duration: 0.2, type: 'sine', volume: 0.3 },
+                fail: { freq: 200, duration: 0.3, type: 'sawtooth', volume: 0.3 },
+                happy: { freq: [523, 659, 784], duration: 0.15, type: 'sine', volume: 0.2 },
+                sad: { freq: [440, 349, 294], duration: 0.2, type: 'sine', volume: 0.2 },
+                angry: { freq: [150, 120, 100], duration: 0.1, type: 'square', volume: 0.25 },
+                shock: { freq: 2000, duration: 0.1, type: 'sawtooth', volume: 0.2 },
+                select: { freq: 600, duration: 0.1, type: 'triangle', volume: 0.3 },
+                dayStart: { freq: [262, 330, 392, 523], duration: 0.1, type: 'sine', volume: 0.2 },
+                victory: { freq: [523, 659, 784, 1047], duration: 0.15, type: 'sine', volume: 0.3 },
+                lose: { freq: [440, 349, 294, 220], duration: 0.2, type: 'sawtooth', volume: 0.25 },
+                coin: { freq: 1000, duration: 0.15, type: 'sine', volume: 0.3 },
+                shake: { freq: 150, duration: 0.3, type: 'square', volume: 0.15 },
+                eat: { freq: [800, 600], duration: 0.1, type: 'sine', volume: 0.3 },
+                snore: { freq: [100, 150], duration: 0.5, type: 'sawtooth', volume: 0.15 },
+                gameOver: { freq: 100, duration: 0.5, type: 'sawtooth', volume: 0.2 }
+            };
+            
+            const sound = sounds[type] || sounds.click;
+            
+            if (Array.isArray(sound.freq)) {
+                sound.freq.forEach((freq, i) => {
+                    setTimeout(() => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.type = sound.type;
+                        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+                        gain.gain.setValueAtTime(sound.volume, ctx.currentTime);
+                        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + sound.duration);
+                        osc.start(ctx.currentTime);
+                        osc.stop(ctx.currentTime + sound.duration);
+                    }, i * sound.duration * 1000);
+                });
+            } else {
+                oscillator.type = sound.type;
+                oscillator.frequency.setValueAtTime(sound.freq, ctx.currentTime);
+                gainNode.gain.setValueAtTime(sound.volume, ctx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + sound.duration);
+                oscillator.start(ctx.currentTime);
+                oscillator.stop(ctx.currentTime + sound.duration);
+            }
+        }
+
+        const comicScenarios = [
+            { icon: "🍜", text: "舍友趁你不在，偷吃了你刚买的外卖，还把盒子留在你桌上...", 
+              comic: { main: "😤", roommate: "😋", bubble: "太香了~忍不住！", effect: "angry" },
+              choices: [
+                { text: "忍了，下次锁柜子", mood: -15, energy: 0, friendship: 5, result: "你默默承受了这一切，舍友觉得你很好欺负...", resultMain: "😢", resultRoommate: "😏", resultBubble: "嘿嘿，好欺负~" },
+                { text: "当面质问，要求赔偿", mood: 5, energy: -10, friendship: -15, result: "舍友不情愿地赔了钱，但从此看你不顺眼", resultMain: "😠", resultRoommate: "😒", resultBubble: "小气鬼..." },
+                { text: "下次偷吃他的报复", mood: 10, energy: -5, friendship: -20, result: "以牙还牙！宿舍进入冷战状态...", resultMain: "😈", resultRoommate: "😱", resultBubble: "我的零食！" }
+            ]},
+            { icon: "🎮", text: "凌晨2点，舍友还在打游戏，键盘声噼里啪啦，还时不时大喊'牛逼！'", 
+              comic: { main: "😵", roommate: "🤬", bubble: "牛逼！上啊！", effect: "shock" },
+              choices: [
+                { text: "忍了，戴上耳机装睡", mood: -20, energy: -15, friendship: 5, result: "你一夜没睡好，第二天上课差点睡着...", resultMain: "😭", resultRoommate: "🎮", resultBubble: "赢了！" },
+                { text: "加入他一起打", mood: 15, energy: -25, friendship: 20, result: "你们成了游戏搭子，但你的作息彻底乱了", resultMain: "🎮", resultRoommate: "🤝", resultBubble: "好兄弟！" },
+                { text: "严肃要求他闭嘴", mood: 5, energy: 5, friendship: -25, result: "舍友不情愿地闭嘴了，但关系降到了冰点", resultMain: "😠", resultRoommate: "😤", resultBubble: "扫兴..." }
+            ]},
+            { icon: "💰", text: "舍友上学期借你的500块钱，到现在还没还，你暗示了几次他都装傻", 
+              comic: { main: "🤔", roommate: "😅", bubble: "最近没钱呢~", effect: "angry" },
+              choices: [
+                { text: "算了，当花钱买教训", mood: -10, energy: 0, friendship: 10, result: "舍友觉得你人傻钱多，以后可能还会借...", resultMain: "😢", resultRoommate: "😏", resultBubble: "以后再借点~" },
+                { text: "直接摊牌要钱", mood: 5, energy: -5, friendship: -20, result: "钱要回来了，但舍友到处说你小气", resultMain: "😐", resultRoommate: "😒", resultBubble: "小气鬼..." },
+                { text: "让他请客抵债", mood: 10, energy: 5, friendship: 5, result: "这顿火锅吃得有点尴尬，但钱算是回来了", resultMain: "🍲", resultRoommate: "😰", resultBubble: "我的钱包..." }
+            ]},
+            { icon: "🚿", text: "舍友在厕所待了40分钟了，你快憋不住了，敲门他说'马上马上'...", 
+              comic: { main: "🥵", roommate: "😌", bubble: "马上马上~", effect: "shock" },
+              choices: [
+                { text: "继续等，憋出内伤", mood: -15, energy: -10, friendship: 5, result: "你差点憋出膀胱炎，舍友出来还一脸无辜", resultMain: "😵", resultRoommate: "😅", resultBubble: "抱歉抱歉~" },
+                { text: "去隔壁宿舍借厕所", mood: -5, energy: -5, friendship: 0, result: "隔壁宿舍的人看你的眼神有点怪...", resultMain: "尴尬", resultRoommate: "🤷", resultBubble: "慢走不送~" },
+                { text: "疯狂砸门催促", mood: 5, energy: -5, friendship: -15, result: "舍友不情愿地出来了，但嘴里骂骂咧咧", resultMain: "😠", resultRoommate: "😤", resultBubble: "催什么催！" }
+            ]},
+            { icon: "🧴", text: "你的洗发水用得特别快，今天发现舍友在用你的洗发水洗脚...", 
+              comic: { main: "🤢", roommate: "😌", bubble: "你的真香~", effect: "angry" },
+              choices: [
+                { text: "假装没看见", mood: -20, energy: 0, friendship: 5, result: "你的洗发水成了全宿舍公用物品...", resultMain: "😢", resultRoommate: "😏", resultBubble: "大家一起用~" },
+                { text: "贴标签警告", mood: 0, energy: 0, friendship: -10, result: "舍友说'小气鬼，用一下怎么了'", resultMain: "😠", resultRoommate: "😒", resultBubble: "用一下怎么了？" },
+                { text: "藏起来自己用", mood: 5, energy: -5, friendship: -5, result: "舍友开始用你的沐浴露了...", resultMain: "😤", resultRoommate: "😋", resultBubble: "沐浴露也不错~" }
+            ]},
+            { icon: "😴", text: "舍友打呼噜的声音像拖拉机，你根本睡不着，已经连续三天了", 
+              comic: { main: "😱", roommate: "💤", bubble: "Zzz...", effect: "shock" },
+              choices: [
+                { text: "忍了，买耳塞", mood: -10, energy: -15, friendship: 0, result: "耳塞效果一般，你白天精神恍惚", resultMain: "😵", resultRoommate: "😴", resultBubble: "睡得真好~" },
+                { text: "推醒他让他侧睡", mood: 5, energy: -5, friendship: -10, result: "舍友很不满被吵醒，但呼噜确实小了点", resultMain: "😐", resultRoommate: "😠", resultBubble: "打扰我睡觉！" },
+                { text: "录下来白天放给他听", mood: 15, energy: -10, friendship: -15, result: "舍友很尴尬，但开始考虑治呼噜了", resultMain: "😈", resultRoommate: "😳", resultBubble: "这是我吗？" }
+            ]},
+            { icon: "💑", text: "舍友把对象带回宿舍了，两人在床上腻歪，你在旁边尴尬到爆炸", 
+              comic: { main: "😳", roommate: "🥰", bubble: "宝贝~", effect: "shock" },
+              choices: [
+                { text: "出去溜达两小时", mood: -15, energy: -20, friendship: 10, result: "你在操场走了两万步...", resultMain: "🏃", resultRoommate: "🥰", resultBubble: "二人世界~" },
+                { text: "假装睡觉", mood: -20, energy: -10, friendship: 5, result: "你闭着眼听他们说话，社死现场", resultMain: "😵", resultRoommate: "🥰", resultBubble: "他睡着了~" },
+                { text: "严肃抗议，要求出去", mood: 10, energy: 0, friendship: -25, result: "舍友很不高兴，但带着对象出去了", resultMain: "😠", resultRoommate: "😤", resultBubble: "扫兴！" }
+            ]},
+            { icon: "🚪", text: "你晚上11点回宿舍，发现门锁了，舍友都睡了，敲门没人应", 
+              comic: { main: "😨", roommate: "😴", bubble: "Zzz...", effect: "shock" },
+              choices: [
+                { text: "去宿管阿姨那借钥匙", mood: -10, energy: -5, friendship: -5, result: "舍友被吵醒，很不高兴", resultMain: "😅", resultRoommate: "😠", resultBubble: "这么晚回来！" },
+                { text: "去隔壁宿舍挤一晚", mood: -15, energy: -10, friendship: 0, result: "隔壁床太小，你一晚没睡好", resultMain: "😵", resultRoommate: "🤷", resultBubble: "慢走~" },
+                { text: "疯狂砸门直到有人开", mood: 5, energy: -5, friendship: -20, result: "全宿舍被你吵醒，你成了公敌", resultMain: "😤", resultRoommate: "😡", resultBubble: "找死啊！" }
+            ]},
+            { icon: "🎨", text: "舍友想借钱买游戏皮肤，说下个月生活费到了就还", 
+              comic: { main: "🤔", roommate: "🥺", bubble: "就借一次~", effect: "angry" },
+              choices: [
+                { text: "借给他，反正不多", mood: 0, energy: 0, friendship: 10, result: "下个月到了，他说'再缓几天'...", resultMain: "😐", resultRoommate: "😅", resultBubble: "再缓几天~" },
+                { text: "不借，说也没钱", mood: -5, energy: 0, friendship: -10, result: "舍友说'不够义气'，开始疏远你", resultMain: "😒", resultRoommate: "😤", resultBubble: "不够义气！" },
+                { text: "让他卖号筹钱", mood: 5, energy: 0, friendship: -15, result: "舍友很生气，说你不懂游戏的情怀", resultMain: "😏", resultRoommate: "😡", resultBubble: "你不懂！" }
+            ]},
+            { icon: "🍕", text: "宿舍聚餐说好AA，结账时舍友说'我忘带钱了，你们先付'", 
+              comic: { main: "😑", roommate: "😅", bubble: "忘带钱了~", effect: "angry" },
+              choices: [
+                { text: "算了，下次注意", mood: -10, energy: 0, friendship: 5, result: "下次聚餐，他又忘带钱了...", resultMain: "😢", resultRoommate: "😏", resultBubble: "又忘带了~" },
+                { text: "当场追债", mood: 5, energy: -5, friendship: -20, result: "舍友很不高兴，说'至于吗'", resultMain: "😠", resultRoommate: "😤", resultBubble: "至于吗！" },
+                { text: "下次聚餐不叫他", mood: 0, energy: 0, friendship: -15, result: "舍友发现后很生气，说你孤立他", resultMain: "🤷", resultRoommate: "😡", resultBubble: "孤立我！" }
+            ]},
+            { icon: "📦", text: "舍友帮你带饭，但忘了你的那份，你饿着肚子看他吃", 
+              comic: { main: "😢", roommate: "😋", bubble: "太香了~", effect: "shock" },
+              choices: [
+                { text: "自己去买", mood: -10, energy: -10, friendship: 0, result: "你饿着肚子走了很远才买到饭", resultMain: "😵", resultRoommate: "😋", resultBubble: "慢慢走~" },
+                { text: "让他赔一份", mood: 5, energy: 0, friendship: -10, result: "舍友不情愿地赔了，但记仇了", resultMain: "😠", resultRoommate: "😒", resultBubble: "真麻烦..." },
+                { text: "抢他的吃", mood: 10, energy: 5, friendship: -15, result: "你们开始抢食大战，场面一度失控", resultMain: "🤤", resultRoommate: "😱", resultBubble: "还给我！" }
+            ]},
+            { icon: "📚", text: "期末考前，学渣舍友想借你的笔记复印", 
+              comic: { main: "🤔", roommate: "🥺", bubble: "帮帮忙~", effect: "none" },
+              choices: [
+                { text: "借给他，互相帮助", mood: 5, energy: 0, friendship: 15, result: "舍友考过了，请了你一顿烧烤", resultMain: "😊", resultRoommate: "🤝", resultBubble: "谢谢兄弟！" },
+                { text: "不借，这是我的心血", mood: -5, energy: 0, friendship: -15, result: "舍友挂科了，到处说你不够意思", resultMain: "😐", resultRoommate: "😤", resultBubble: "不够意思！" },
+                { text: "借，但收点'复印费'", mood: 10, energy: 0, friendship: -5, result: "舍友给了钱，但说你太精明", resultMain: "😏", resultRoommate: "😒", resultBubble: "真精明..." }
+            ]},
+            { icon: "⌨️", text: "舍友打游戏输了，一怒之下砸键盘，碎片飞到你床上", 
+              comic: { main: "😱", roommate: "🤬", bubble: "艹！又输了！", effect: "angry" },
+              choices: [
+                { text: "安慰他，游戏而已", mood: 5, energy: 0, friendship: 10, result: "舍友很感动，但下次还砸...", resultMain: "😊", resultRoommate: "😢", resultBubble: "还是你好..." },
+                { text: "远离，去图书馆", mood: -5, energy: -10, friendship: 0, result: "你在图书馆待了一天，效率很高", resultMain: "📚", resultRoommate: "🤬", resultBubble: "又输了！" },
+                { text: "一起砸，发泄情绪", mood: 20, energy: -15, friendship: 20, result: "你们一起砸了两个键盘，爽！", resultMain: "🤬", resultRoommate: "🤝", resultBubble: "爽！" }
+            ]},
+            { icon: "🐱", text: "舍友偷偷养了只猫，宿管来查房了！", 
+              comic: { main: "😱", roommate: "😰", bubble: "快藏起来！", effect: "shock" },
+              choices: [
+                { text: "帮忙藏猫", mood: 10, energy: -5, friendship: 20, result: "你们成功藏住了猫，成了共犯", resultMain: "😎", resultRoommate: "🤝", resultBubble: "好兄弟！" },
+                { text: "假装不知道", mood: 0, energy: 0, friendship: 0, result: "宿管没发现，但猫差点叫出声", resultMain: "😐", resultRoommate: "😰", resultBubble: "别叫啊！" },
+                { text: "举报，宿舍不能养宠物", mood: -10, energy: 0, friendship: -30, result: "猫被带走了，舍友恨死你了", resultMain: "😶", resultRoommate: "😡", resultBubble: "我恨你！" }
+            ]},
+            { icon: "🍜", text: "半夜12点，舍友在宿舍煮泡面，香味飘到你床上", 
+              comic: { main: "🤤", roommate: "😋", bubble: "太香了~", effect: "none" },
+              choices: [
+                { text: "要一份，一起吃", mood: 15, energy: -5, friendship: 15, result: "深夜泡面真香！你们边吃边聊", resultMain: "🍜", resultRoommate: "🤝", resultBubble: "真香！" },
+                { text: "忍了，继续睡", mood: -15, energy: 0, friendship: 0, result: "你饿着肚子闻着香味，根本睡不着", resultMain: "😢", resultRoommate: "😋", resultBubble: "太香了~" },
+                { text: "举报，宿舍不能用电器", mood: 5, energy: 0, friendship: -20, result: "舍友很不高兴，说你扫兴", resultMain: "😐", resultRoommate: "😤", resultBubble: "扫兴！" }
+            ]},
+            { icon: "🎤", text: "舍友在宿舍练唱歌，跑调跑到姥姥家了，还自我感觉良好", 
+              comic: { main: "😵", roommate: "🎤", bubble: "我唱得真好~", effect: "shock" },
+              choices: [
+                { text: "夸他唱得好", mood: -10, energy: 0, friendship: 15, result: "舍友唱得更起劲了，你后悔了...", resultMain: "😢", resultRoommate: "🎤", resultBubble: "再来一首！" },
+                { text: "委婉建议去KTV练", mood: 5, energy: 0, friendship: -5, result: "舍友说'你不懂欣赏'", resultMain: "😐", resultRoommate: "😒", resultBubble: "你不懂！" },
+                { text: "录下来放给他听", mood: 15, energy: 0, friendship: -15, result: "舍友很受伤，但终于知道自己跑调了", resultMain: "😈", resultRoommate: "😳", resultBubble: "这是我？" }
+            ]},
+            { icon: "🧹", text: "宿舍大扫除，舍友说'我有点事'就溜了，留你一个人打扫", 
+              comic: { main: "😤", roommate: "🏃", bubble: "我有事~", effect: "angry" },
+              choices: [
+                { text: "自己打扫，算了", mood: -20, energy: -20, friendship: 5, result: "你累得半死，舍友回来还说'辛苦了'", resultMain: "😵", resultRoommate: "😅", resultBubble: "辛苦啦~" },
+                { text: "不打扫，大家一起脏", mood: 10, energy: 0, friendship: -10, result: "宿舍越来越乱，宿管来警告了", resultMain: "😏", resultRoommate: "😱", resultBubble: "太乱了！" },
+                { text: "追出去拉他回来", mood: 5, energy: -10, friendship: -15, result: "舍友很不情愿地打扫，但关系僵了", resultMain: "😠", resultRoommate: "😤", resultBubble: "真麻烦..." }
+            ]},
+            { icon: "🌡️", text: "舍友感冒了，在宿舍咳嗽打喷嚏，你怕被传染", 
+              comic: { main: "😰", roommate: "🤧", bubble: "阿嚏！", effect: "shock" },
+              choices: [
+                { text: "照顾他，买药送水", mood: 5, energy: -10, friendship: 25, result: "舍友很感动，说你够义气", resultMain: "😊", resultRoommate: "🥺", resultBubble: "谢谢..." },
+                { text: "躲出去，避免传染", mood: -10, energy: -10, friendship: -10, result: "你在外面晃了一天，还是被传染了...", resultMain: "😷", resultRoommate: "🤧", resultBubble: "阿嚏！" },
+                { text: "让他戴口罩", mood: 0, energy: 0, friendship: -5, result: "舍友戴了口罩，但很不高兴", resultMain: "😐", resultRoommate: "😒", resultBubble: "真麻烦..." }
+            ]},
+            { icon: "📱", text: "你发现舍友在背后说你坏话，被你听到了", 
+              comic: { main: "😲", roommate: "🤫", bubble: "他真的...", effect: "shock" },
+              choices: [
+                { text: "装作没听到", mood: -25, energy: 0, friendship: 0, result: "你心里很难受，但表面维持和平", resultMain: "😢", resultRoommate: "🤫", resultBubble: "还好没发现..." },
+                { text: "当面质问", mood: 10, energy: -10, friendship: -20, result: "舍友很尴尬，说'开玩笑的'", resultMain: "😠", resultRoommate: "😅", resultBubble: "开玩笑的..." },
+                { text: "也说他坏话报复", mood: 5, energy: 0, friendship: -25, result: "宿舍关系彻底破裂，进入冷战", resultMain: "😈", resultRoommate: "😡", resultBubble: "你敢说我！" }
+            ]},
+            { icon: "🎯", text: "舍友总是借你的东西，从不问，你找不到你的充电器了", 
+              comic: { main: "😤", roommate: "😏", bubble: "用一下怎么了？", effect: "angry" },
+              choices: [
+                { text: "去他桌上拿回来", mood: 5, energy: 0, friendship: -10, result: "舍友说'用一下怎么了，小气'", resultMain: "😠", resultRoommate: "😒", resultBubble: "小气鬼..." },
+                { text: "买新的，旧的不想要了", mood: -10, energy: 0, friendship: 5, result: "你的钱包在哭泣...", resultMain: "😭", resultRoommate: "😏", resultBubble: "真好~" },
+                { text: "严肃声明不许乱动", mood: 10, energy: 0, friendship: -20, result: "舍友很不高兴，说你不够意思", resultMain: "😤", resultRoommate: "😤", resultBubble: "不够意思！" }
+            ]}
+        ];
+
+        function hideAllScreens() {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+        }
+
+        function showScreen(id) {
+            hideAllScreens();
+            const screen = document.getElementById(id);
+            if (screen) screen.classList.add('active');
+        }
+
+        function showToast(text) {
+            const toast = document.getElementById('toast');
+            toast.textContent = text;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2000);
+        }
+
+        let highScoreMemory = 0;
+
+        function safeLocalStorageGet(key, defaultValue) {
+            try {
+                const value = localStorage.getItem(key);
+                return value !== null ? value : defaultValue;
+            } catch (e) {
+                return defaultValue;
+            }
+        }
+
+        function safeLocalStorageSet(key, value) {
+            try {
+                localStorage.setItem(key, value);
+                return true;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        function loadHighScore() {
+            const score = safeLocalStorageGet(STORAGE_KEY, null);
+            if (score !== null) {
+                highScoreMemory = parseInt(score, 10);
+            }
+            return highScoreMemory;
+        }
+
+        function saveHighScore(day) {
+            const current = loadHighScore();
+            if (day > current) {
+                highScoreMemory = day;
+                safeLocalStorageSet(STORAGE_KEY, day.toString());
+                return true;
+            }
+            return false;
+        }
+
+        function updateHighScoreDisplay() {
+            const score = loadHighScore();
+            document.getElementById('highScore').textContent = `🏆 最高记录：${score} 天`;
+        }
+
+        function updateDisplay() {
+            document.getElementById('mood').textContent = gameState.mood;
+            document.getElementById('energy').textContent = gameState.energy;
+            document.getElementById('friendship').textContent = gameState.friendship;
+            document.getElementById('day').textContent = `第 ${gameState.day} 天`;
+            
+            document.getElementById('mood').classList.add('flash');
+            document.getElementById('energy').classList.add('flash');
+            document.getElementById('friendship').classList.add('flash');
+            setTimeout(() => {
+                document.getElementById('mood').classList.remove('flash');
+                document.getElementById('energy').classList.remove('flash');
+                document.getElementById('friendship').classList.remove('flash');
+            }, 600);
+        }
+
+        function createImpactStars() {
+            const container = document.getElementById('impact-elements');
+            container.innerHTML = '';
+            const stars = ['💥', '✨', '⭐', '💫', '⚡'];
+            for (let i = 0; i < 6; i++) {
+                const star = document.createElement('div');
+                star.className = 'impact-star';
+                star.textContent = stars[Math.floor(Math.random() * stars.length)];
+                star.style.left = `${20 + Math.random() * 60}%`;
+                star.style.top = `${20 + Math.random() * 60}%`;
+                star.style.animationDelay = `${i * 0.1}s`;
+                container.appendChild(star);
+            }
+        }
+
+        function showScenario() {
+            if (usedScenarios.length >= comicScenarios.length) {
+                usedScenarios = [];
+            }
+            const available = comicScenarios.filter((_, i) => !usedScenarios.includes(i));
+            const randomIndex = Math.floor(Math.random() * available.length);
+            const scenario = available[randomIndex];
+            const originalIndex = comicScenarios.indexOf(scenario);
+            usedScenarios.push(originalIndex);
+
+            document.getElementById('main-character').textContent = scenario.comic.main;
+            document.getElementById('roommate-character').textContent = scenario.comic.roommate;
+            document.getElementById('speech-bubble').textContent = scenario.comic.bubble;
+            document.getElementById('scenario-text').textContent = scenario.text;
+
+            const mainChar = document.getElementById('main-character');
+            const roommateChar = document.getElementById('roommate-character');
+            mainChar.className = 'character';
+            roommateChar.className = 'character';
+
+            if (scenario.comic.effect === 'angry') {
+                mainChar.classList.add('character-angry');
+                document.getElementById('speed-lines').classList.add('active');
+                playSound('angry');
+                setTimeout(() => {
+                    document.getElementById('speed-lines').classList.remove('active');
+                }, 800);
+            } else if (scenario.comic.effect === 'shock') {
+                mainChar.classList.add('character-shocked');
+                createImpactStars();
+                playSound('shock');
+            } else {
+                playSound('pop');
+            }
+
+            const choicesContainer = document.getElementById('choices');
+            choicesContainer.innerHTML = '';
+
+            scenario.choices.forEach((choice, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'choice-btn';
+                btn.textContent = `${index + 1}. ${choice.text}`;
+                btn.addEventListener('click', () => {
+                    playSound('select');
+                    makeChoice(choice, scenario);
+                });
+                btn.addEventListener('mouseenter', () => playSound('click'));
+                choicesContainer.appendChild(btn);
+            });
+        }
+
+        function makeChoice(choice, scenario) {
+            gameState.mood = Math.max(0, Math.min(100, gameState.mood + choice.mood));
+            gameState.energy = Math.max(0, Math.min(100, gameState.energy + choice.energy));
+            gameState.friendship = Math.max(0, Math.min(100, gameState.friendship + choice.friendship));
+
+            const totalChange = choice.mood + choice.energy + choice.friendship;
+            if (totalChange > 0) {
+                playSound('happy');
+            } else if (totalChange < -10) {
+                playSound('sad');
+            } else {
+                playSound('shake');
+            }
+
+            updateDisplay();
+
+            const scenarioDiv = document.getElementById('scenario');
+            scenarioDiv.classList.add('shake');
+            setTimeout(() => scenarioDiv.classList.remove('shake'), 500);
+
+            if (choice.resultMain) {
+                document.getElementById('main-character').textContent = choice.resultMain;
+            }
+            if (choice.resultRoommate) {
+                document.getElementById('roommate-character').textContent = choice.resultRoommate;
+            }
+            if (choice.resultBubble) {
+                document.getElementById('speech-bubble').textContent = choice.resultBubble;
+            }
+
+            createImpactStars();
+
+            document.getElementById('scenario-text').innerHTML = `
+                <div style="margin-bottom: 12px; font-weight: bold; color: #ff6b6b; font-size: 16px;">${choice.result}</div>
+                <div style="font-size: 13px; color: #333; font-weight: bold; padding: 10px; background: #f5f5f5; border-radius: 8px; border: 3px solid #333;">
+                    ${choice.mood !== 0 ? `<span style="color: ${choice.mood > 0 ? '#4caf50' : '#f44336'}">❤️ 心情 ${choice.mood > 0 ? '+' : ''}${choice.mood}</span>  ` : ''}
+                    ${choice.energy !== 0 ? `<span style="color: ${choice.energy > 0 ? '#4caf50' : '#f44336'}">⚡ 体力 ${choice.energy > 0 ? '+' : ''}${choice.energy}</span>  ` : ''}
+                    ${choice.friendship !== 0 ? `<span style="color: ${choice.friendship > 0 ? '#4caf50' : '#f44336'}">🤝 好感 ${choice.friendship > 0 ? '+' : ''}${choice.friendship}</span>` : ''}
+                </div>
+            `;
+
+            const choicesContainer = document.getElementById('choices');
+            choicesContainer.innerHTML = '';
+            const btn = document.createElement('button');
+            btn.className = 'choice-btn';
+            btn.textContent = '➡️ 继续下一天';
+            btn.style.textAlign = 'center';
+            btn.style.fontWeight = '900';
+            btn.style.fontSize = '16px';
+            btn.addEventListener('click', nextDay);
+            choicesContainer.appendChild(btn);
+
+            checkGameEnd();
+        }
+
+        function nextDay() {
+            if (gameState.mood <= 0 || gameState.energy <= 0 || gameState.friendship <= 0) return;
+
+            gameState.day++;
+            playSound('dayStart');
+
+            if (gameState.day > gameState.maxDays) {
+                showResult(true);
+            } else {
+                updateDisplay();
+                showScenario();
+            }
+        }
+
+        function checkGameEnd() {
+            if (gameState.mood <= 0) {
+                setTimeout(() => showResult(false, 'mood'), 1200);
+            } else if (gameState.energy <= 0) {
+                setTimeout(() => showResult(false, 'energy'), 1200);
+            } else if (gameState.friendship <= 0) {
+                setTimeout(() => showResult(false, 'friendship'), 1200);
+            }
+        }
+
+        function showResult(isWin, failReason = '') {
+            const isNewRecord = saveHighScore(gameState.day);
+            updateHighScoreDisplay();
+
+            if (isWin) {
+                playSound('victory');
+            } else {
+                playSound('lose');
+            }
+
+            const title = document.getElementById('result-title');
+            const message = document.getElementById('result-message');
+            const stats = document.getElementById('result-stats');
+            const emoji = document.getElementById('result-emoji');
+
+            if (isWin) {
+                emoji.textContent = '🎉';
+                title.textContent = '恭喜毕业！';
+                title.className = 'result-title win';
+                message.textContent = isNewRecord 
+                    ? '🏆 新纪录！你成功在宿舍生存了30天！这段经历将成为你人生中最难忘的回忆...'
+                    : '你成功在宿舍生存了30天！虽然经历了很多奇葩事件，但你都挺过来了...';
+            } else {
+                emoji.textContent = '💀';
+                title.textContent = '游戏结束';
+                title.className = 'result-title lose';
+                const messages = {
+                    mood: '你的心情值归零了。长期的精神压力让你抑郁了，最终选择了休学治疗...',
+                    energy: '你的体力值归零了。连续的熬夜和压力让你在宿舍猝倒，被紧急送医...',
+                    friendship: '你的舍友好感归零了。你被全宿舍孤立，最终申请换宿舍，但新舍友更奇葩...'
+                };
+                message.textContent = messages[failReason];
+            }
+
+            stats.innerHTML = `
+                <p><strong>🎯 生存天数：</strong>${gameState.day} 天</p>
+                <p><strong>❤️ 最终心情：</strong>${gameState.mood}</p>
+                <p><strong>⚡ 最终体力：</strong>${gameState.energy}</p>
+                <p><strong>🤝 舍友好感：</strong>${gameState.friendship}</p>
+            `;
+
+            showScreen('screen-result');
+        }
+
+        function shareResult() {
+            const text = `🏠 舍敌你别闹！——宿舍生存大挑战\n我生存了 ${gameState.day} 天！\n心情: ${gameState.mood} | 体力: ${gameState.energy} | 好感: ${gameState.friendship}\n你能活几天？来试试！`;
+
+            if (navigator.share) {
+                navigator.share({ title: '舍敌你别闹！——宿舍生存大挑战', text: text }).catch(() => {
+                    fallbackCopy(text);
+                });
+            } else {
+                fallbackCopy(text);
+            }
+        }
+
+        function fallbackCopy(text) {
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(text).then(() => {
+                        showToast('已复制到剪贴板');
+                    }).catch(() => {
+                        showToast('复制失败，请手动复制');
+                    });
+                } else {
+                    const textarea = document.createElement('textarea');
+                    textarea.value = text;
+                    document.body.appendChild(textarea);
+                    textarea.select();
+                    try {
+                        document.execCommand('copy');
+                        showToast('已复制到剪贴板');
+                    } catch (e) {
+                        showToast('复制失败，请手动复制');
+                    }
+                    document.body.removeChild(textarea);
+                }
+            } catch (e) {
+                showToast('复制失败，请手动复制');
+            }
+        }
+
+        function startGame() {
+            if (audioContext && audioContext.state === 'suspended') {
+                audioContext.resume();
+            }
+            playSound('dayStart');
+            gameState = { day: 1, mood: 100, energy: 100, friendship: 50, maxDays: 30 };
+            usedScenarios = [];
+            updateDisplay();
+            showScenario();
+            showScreen('screen-game');
+        }
+
+        function restartGame() {
+            playSound('success');
+            startGame();
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initAudio();
+            updateHighScoreDisplay();
+            document.getElementById('btn-start').addEventListener('click', () => {
+                playSound('success');
+                startGame();
+            });
+            document.getElementById('btn-restart').addEventListener('click', restartGame);
+            document.getElementById('btn-share').addEventListener('click', () => {
+                playSound('click');
+                shareResult();
+            });
+            
+            document.getElementById('btn-start').addEventListener('mouseenter', () => playSound('click'));
+            document.getElementById('btn-restart').addEventListener('mouseenter', () => playSound('click'));
+            document.getElementById('btn-share').addEventListener('mouseenter', () => playSound('click'));
+        });
+    </script>
+</body>
+</html>
